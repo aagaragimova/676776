@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Present Simple Bubble Game</title>
+
+<style>
+html, body {
+  margin: 0;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  font-family: Arial, sans-serif;
+  background: transparent;
+}
+
+#game {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.bubble {
+  position: absolute;
+  width: 420px;
+  height: 240px;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.2s;
+}
+
+.bubble:hover {
+  transform: scale(1.05);
+}
+
+.bubble img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.text {
+  position: absolute;
+  top: 47%;
+  left: 50%;
+  width: 50%;
+  transform: translate(-50%, -50%);
+  
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  
+  text-align: center;
+  font-size: 11px;
+  color: #333;
+  font-weight: bold;
+  line-height: 1.15;
+
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+
+  pointer-events: none;
+}
+
+#message {
+  position: absolute;
+  top: 20px;
+  width: 100%;
+  text-align: center;
+  font-size: 42px;
+  font-weight: bold;
+  color: white;
+  text-shadow: 2px 2px 8px black;
+  z-index: 1000;
+}
+
+#finalScreen {
+  position: absolute;
+  inset: 0;
+  background: transparent;
+  display: none;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  z-index: 2000;
+}
+
+#finalScreen h1 {
+  color: white;
+  font-size: 72px;
+  margin-bottom: 30px;
+  text-shadow: 2px 2px 8px black;
+}
+
+#restartBtn {
+  padding: 18px 40px;
+  font-size: 30px;
+  border: none;
+  border-radius: 20px;
+  cursor: pointer;
+  background: #ffcc66;
+  font-weight: bold;
+}
+
+#restartBtn:hover {
+  transform: scale(1.08);
+}
+</style>
+</head>
+
+<body>
+
+<div id="game">
+  <div id="message"></div>
+
+  <div id="finalScreen">
+    <h1>Well Done!</h1>
+    <button id="restartBtn">Start Again</button>
+  </div>
+</div>
+
+<script>
+
+const levels = [
+  {
+    correct: "She plays tennis<br>every day.",
+    wrong: "She play tennis<br>every day."
+  },
+  {
+    correct: "They go to school<br>by bus.",
+    wrong: "They goes to school<br>by bus."
+  },
+  {
+    correct: "He watches TV<br>in the evening.",
+    wrong: "He watch TV<br>in the evening."
+  },
+  {
+    correct: "My cat likes<br>milk.",
+    wrong: "My cat like<br>milk."
+  },
+  {
+    correct: "We eat breakfast<br>at 8.",
+    wrong: "We eats breakfast<br>at 8."
+  },
+  {
+    correct: "Anna reads books<br>every night.",
+    wrong: "Anna read books<br>every night."
+  },
+  {
+    correct: "I do my homework<br>after school.",
+    wrong: "I does my homework<br>after school."
+  },
+  {
+    correct: "Tom drives<br>to work.",
+    wrong: "Tom drive<br>to work."
+  },
+  {
+    correct: "The dog sleeps<br>on the sofa.",
+    wrong: "The dog sleep<br>on the sofa."
+  },
+  {
+    correct: "My friends live<br>in London.",
+    wrong: "My friends lives<br>in London."
+  }
+];
+
+const game = document.getElementById("game");
+const message = document.getElementById("message");
+const finalScreen = document.getElementById("finalScreen");
+const restartBtn = document.getElementById("restartBtn");
+
+let currentLevel = 0;
+let bubbles = [];
+
+function createBubble(text, isCorrect, x, y, dx, dy) {
+
+  const bubble = document.createElement("div");
+  bubble.className = "bubble";
+
+  bubble.innerHTML = `
+    <img src="https://i.ibb.co/9kK35Tck/21.png">
+    <div class="text">${text}</div>
+  `;
+
+  bubble.style.left = x + "px";
+  bubble.style.top = y + "px";
+
+  game.appendChild(bubble);
+
+  const obj = {
+    el: bubble,
+    x,
+    y,
+    dx,
+    dy,
+    isCorrect
+  };
+
+  bubble.addEventListener("click", () => {
+
+    if (isCorrect) {
+
+      clearBubbles();
+
+      currentLevel++;
+
+      if (currentLevel >= levels.length) {
+        showFinal();
+      } else {
+        startLevel();
+      }
+
+    } else {
+      showMessage("Try Again!");
+    }
+
+  });
+
+  bubbles.push(obj);
+}
+
+function clearBubbles() {
+  bubbles.forEach(b => b.el.remove());
+  bubbles = [];
+}
+
+function startLevel() {
+
+  const level = levels[currentLevel];
+
+  const arr = [
+    { text: level.correct, correct: true },
+    { text: level.wrong, correct: false }
+  ];
+
+  arr.sort(() => Math.random() - 0.5);
+
+  createBubble(
+    arr[0].text,
+    arr[0].correct,
+    100,
+    100,
+    2 + Math.random() * 2,
+    2 + Math.random() * 2
+  );
+
+  createBubble(
+    arr[1].text,
+    arr[1].correct,
+    window.innerWidth - 550,
+    window.innerHeight - 320,
+    -(2 + Math.random() * 2),
+    -(2 + Math.random() * 2)
+  );
+}
+
+function animate() {
+
+  bubbles.forEach(b => {
+
+    b.x += b.dx;
+    b.y += b.dy;
+
+    if (b.x <= 0 || b.x >= window.innerWidth - 420) {
+      b.dx *= -1;
+    }
+
+    if (b.y <= 0 || b.y >= window.innerHeight - 240) {
+      b.dy *= -1;
+    }
+
+    b.el.style.left = b.x + "px";
+    b.el.style.top = b.y + "px";
+  });
+
+  requestAnimationFrame(animate);
+}
+
+function showMessage(text) {
+
+  message.innerText = text;
+
+  setTimeout(() => {
+    message.innerText = "";
+  }, 1200);
+}
+
+function showFinal() {
+  finalScreen.style.display = "flex";
+}
+
+restartBtn.addEventListener("click", () => {
+
+  finalScreen.style.display = "none";
+  currentLevel = 0;
+
+  clearBubbles();
+
+  startLevel();
+});
+
+startLevel();
+animate();
+
+</script>
+
+</body>
+</html>
